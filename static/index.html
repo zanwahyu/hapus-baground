@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" id="viewportMeta" content="width=device-width, initial-scale=1.0" />
+  <title>FotoStudio AI — Hapus Background & HD Upscaler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">✨</div>
+      <div>
+        <span class="brand-name">FotoStudio AI</span>
+        <span class="brand-tag">Remove BG &amp; HD Enhancer</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="btn-view-toggle" id="viewToggleBtn" title="Beralih antara tampilan Desktop dan Otomatis">
+        🖥️ Tampilan Desktop
+      </button>
+      <div class="nav-pill">100% Lokal &amp; Privasi Terjaga</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Hapus Background &amp; <span class="gradient-text">HD-kan Foto</span> Seketika</h1>
+      <p>Pisahkan objek dari latar belakang dengan AI dan tingkatkan resolusi serta ketajaman foto hingga 4x lebih jernih.</p>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Panel Kontrol Kiri -->
+      <aside class="panel controls-panel">
+        <div class="panel-section">
+          <label class="section-label">1. Pilih Mode Pemrosesan</label>
+          <div class="mode-tabs" id="modeTabs">
+            <button type="button" class="mode-btn active" data-mode="remove_bg">
+              <span class="mode-title">✂️ Hapus BG</span>
+              <span class="mode-desc">Latar transparan / ganti warna</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="hd">
+              <span class="mode-title">🔍 HD-kan Foto</span>
+              <span class="mode-desc">Perbesar &amp; pertajam detail</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="both">
+              <span class="mode-title">⚡ Hapus BG + HD</span>
+              <span class="mode-desc">Kombinasi keduanya sekaligus</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi Background -->
+        <div class="panel-section" id="bgOptions">
+          <label class="section-label">2. Jenis Objek &amp; Latar Hasil</label>
+          <div class="scale-group" style="margin-bottom: 12px;" id="bgModelGroup">
+            <button type="button" class="format-btn active" data-bg-model="isnet-general-use">📷 Foto Nyata / Produk</button>
+            <button type="button" class="format-btn" data-bg-model="isnet-anime">🎮 Anime / Game</button>
+          </div>
+          <div class="swatches" id="bgSwatches">
+            <button type="button" class="swatch swatch-transparent active" data-color="transparent" title="Transparan"></button>
+            <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="Putih"></button>
+            <button type="button" class="swatch" data-color="#0f172a" style="background:#0f172a" title="Hitam Studio"></button>
+            <button type="button" class="swatch" data-color="#db2727" style="background:#db2727" title="Merah Pas Foto"></button>
+            <button type="button" class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="Biru Pas Foto"></button>
+            <label class="swatch swatch-custom" title="Pilih Warna Sendiri">
+              <input type="color" id="customBgColor" value="#10b981" />
+              <span>+</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Opsi HD -->
+        <div class="panel-section hidden" id="hdOptions">
+          <label class="section-label">2. Pengaturan HD Upscale</label>
+          <div class="scale-group">
+            <button type="button" class="scale-btn active" data-scale="2">2x HD</button>
+            <button type="button" class="scale-btn" data-scale="4">4x Ultra HD (4K)</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>Ketajaman Detail</span>
+              <span id="sharpnessVal">1.60</span>
+            </div>
+            <input type="range" id="sharpnessRange" min="1.0" max="2.5" step="0.05" value="1.60" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>Haluskan Noise / Bintik</span>
+              <span id="denoiseVal">0.20</span>
+            </div>
+            <input type="range" id="denoiseRange" min="0" max="1" step="0.05" value="0.20" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>Tekstur &amp; Detail Permukaan</span>
+              <span id="textureVal">0.45</span>
+            </div>
+            <input type="range" id="textureRange" min="0" max="1" step="0.05" value="0.45" />
+          </div>
+        </div>
+
+        <!-- Format Output -->
+        <div class="panel-section">
+          <label class="section-label">3. Format Output</label>
+          <div class="format-group" id="formatGroup">
+            <button type="button" class="format-btn active" data-format="png">PNG</button>
+            <button type="button" class="format-btn" data-format="jpeg">JPG</button>
+            <button type="button" class="format-btn" data-format="webp">WEBP</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="processBtn" disabled>
+          <span class="btn-text">Proses Foto Sekarang</span>
+        </button>
+
+        <div class="status-box hidden" id="statusBox"></div>
+      </aside>
+
+      <!-- Panel Preview Kanan -->
+      <section class="panel preview-panel">
+        <!-- Upload Dropzone -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" hidden />
+          <div class="dropzone-content">
+            <div class="upload-icon">🖼️</div>
+            <h3>Seret &amp; Lepas Foto di Sini</h3>
+            <p>atau <span class="link-text">pilih file dari perangkat</span> (JPG, PNG, WEBP — maks 25 MB)</p>
+            <p class="hint-paste">Tips: Anda juga bisa menekan <kbd>Ctrl + V</kbd> untuk menempel gambar langsung.</p>
+          </div>
+        </div>
+
+        <!-- Area Perbandingan Before / After -->
+        <div class="editor-area hidden" id="editorArea">
+          <div class="editor-toolbar">
+            <div class="meta-badges">
+              <span class="badge" id="origSizeBadge">Asli: -</span>
+              <span class="badge badge-accent hidden" id="outSizeBadge">Hasil: -</span>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-ghost" id="changePhotoBtn">Ganti Foto</button>
+              <a class="btn-download hidden" id="downloadBtn" download="hasil-fotostudio.png">⬇ Download Hasil</a>
+            </div>
+          </div>
+
+          <div class="compare-wrapper checkerboard" id="compareWrapper">
+            <div class="before-layer" id="beforeLayer">
+              <img id="beforeImg" alt="Foto Asli" class="compare-img" />
+            </div>
+            <div class="after-layer" id="afterLayer">
+              <img id="afterImg" alt="Foto Hasil" class="compare-img" />
+            </div>
+            <div class="compare-divider" id="compareDivider">
+              <div class="compare-handle">◀ ▶</div>
+            </div>
+            <span class="tag-label tag-before">Sebelum</span>
+            <span class="tag-label tag-after hidden" id="tagAfter">Sesudah</span>
+
+            <div class="loading-overlay hidden" id="loadingOverlay">
+              <div class="spinner"></div>
+              <p id="loadingText">Memproses foto dengan AI...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>
