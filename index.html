@@ -108,9 +108,48 @@
           </div>
         </div>
 
+        <!-- Ukuran Output (Resize) -->
+        <div class="panel-section" id="resizeSection">
+          <div class="section-header-row">
+            <label class="section-label" style="margin-bottom:0">3. Ukuran Foto (Resize)</label>
+            <label class="lock-ratio-toggle" title="Jaga proporsi lebar & tinggi agar foto tidak gepeng">
+              <input type="checkbox" id="lockRatioCheck" checked />
+              <span>🔒 Kunci Rasio</span>
+            </label>
+          </div>
+
+          <div class="resize-presets" id="resizePresets">
+            <button type="button" class="preset-chip active" data-preset="original">Asli</button>
+            <button type="button" class="preset-chip" data-preset="354x472">Pas Foto 3×4</button>
+            <button type="button" class="preset-chip" data-preset="472x709">Pas Foto 4×6</button>
+            <button type="button" class="preset-chip" data-preset="1080x1080">IG 1:1</button>
+            <button type="button" class="preset-chip" data-preset="1080x1920">Story 9:16</button>
+            <button type="button" class="preset-chip" data-preset="1920x1080">HD 16:9</button>
+          </div>
+
+          <div class="resize-inputs">
+            <div class="input-box">
+              <span class="input-prefix">L</span>
+              <input type="number" id="resizeWidth" min="16" max="4096" placeholder="Lebar" />
+              <span class="input-unit">px</span>
+            </div>
+            <span class="resize-times">×</span>
+            <div class="input-box">
+              <span class="input-prefix">T</span>
+              <input type="number" id="resizeHeight" min="16" max="4096" placeholder="Tinggi" />
+              <span class="input-unit">px</span>
+            </div>
+          </div>
+
+          <div class="scale-group hidden" id="resizeFitGroup">
+            <button type="button" class="format-btn active" data-fit="cover" title="Isi penuh ukuran target (potong tepi jika rasio beda)">✂️ Penuh (Crop Tengah)</button>
+            <button type="button" class="format-btn" data-fit="contain" title="Muat seluruh objek tanpa terpotong">🖼️ Muat Penuh (Pas)</button>
+          </div>
+        </div>
+
         <!-- Format Output -->
         <div class="panel-section">
-          <label class="section-label">3. Format Output</label>
+          <label class="section-label">4. Format Output</label>
           <div class="format-group" id="formatGroup">
             <button type="button" class="format-btn active" data-format="png">PNG</button>
             <button type="button" class="format-btn" data-format="jpeg">JPG</button>

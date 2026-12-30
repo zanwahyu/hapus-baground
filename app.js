@@ -10,6 +10,13 @@ const state = {
   bgModel: "isnet_fp16",
   bgColor: "transparent",
   outputFormat: "png",
+  origWidth: 0,
+  origHeight: 0,
+  resizePreset: "original",
+  resizeWidth: 0,
+  resizeHeight: 0,
+  lockRatio: true,
+  resizeFit: "cover",
   resultUrl: null,
   beforeUrl: null,
 };
@@ -44,6 +51,10 @@ const textureVal = document.getElementById("textureVal");
 const customBgColor = document.getElementById("customBgColor");
 const viewToggleBtn = document.getElementById("viewToggleBtn");
 const viewportMeta = document.getElementById("viewportMeta");
+const resizeWidthInput = document.getElementById("resizeWidth");
+const resizeHeightInput = document.getElementById("resizeHeight");
+const lockRatioCheck = document.getElementById("lockRatioCheck");
+const resizeFitGroup = document.getElementById("resizeFitGroup");
 
 // Desktop / Responsive view toggle
 function applyDesktopView(enabled) {
@@ -151,6 +162,78 @@ document.querySelectorAll(".format-btn[data-format]").forEach((btn) => {
   });
 });
 
+// Resize presets & custom dimensions
+function updateResizeFitVisibility() {
+  const isOriginal = state.resizePreset === "original";
+  resizeFitGroup.classList.toggle("hidden", isOriginal);
+}
+
+document.querySelectorAll(".preset-chip[data-preset]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    const preset = chip.dataset.preset;
+    state.resizePreset = preset;
+
+    if (preset === "original") {
+      if (state.origWidth > 0) {
+        state.resizeWidth = state.origWidth;
+        state.resizeHeight = state.origHeight;
+        resizeWidthInput.value = state.origWidth;
+        resizeHeightInput.value = state.origHeight;
+      }
+    } else {
+      const [w, h] = preset.split("x").map(Number);
+      state.resizeWidth = w;
+      state.resizeHeight = h;
+      resizeWidthInput.value = w;
+      resizeHeightInput.value = h;
+      // Fixed-aspect presets unlock ratio automatically so exact WxH is preserved
+      state.lockRatio = false;
+      lockRatioCheck.checked = false;
+    }
+    updateResizeFitVisibility();
+  });
+});
+
+lockRatioCheck.addEventListener("change", (e) => {
+  state.lockRatio = e.target.checked;
+});
+
+resizeWidthInput.addEventListener("input", () => {
+  const w = Math.max(16, Math.min(4096, Number(resizeWidthInput.value) || 0));
+  state.resizeWidth = w;
+  state.resizePreset = "custom";
+  document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+  if (state.lockRatio && state.origWidth > 0 && w > 0) {
+    const h = Math.max(16, Math.round((w * state.origHeight) / state.origWidth));
+    state.resizeHeight = h;
+    resizeHeightInput.value = h;
+  }
+  updateResizeFitVisibility();
+});
+
+resizeHeightInput.addEventListener("input", () => {
+  const h = Math.max(16, Math.min(4096, Number(resizeHeightInput.value) || 0));
+  state.resizeHeight = h;
+  state.resizePreset = "custom";
+  document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+  if (state.lockRatio && state.origHeight > 0 && h > 0) {
+    const w = Math.max(16, Math.round((h * state.origWidth) / state.origHeight));
+    state.resizeWidth = w;
+    resizeWidthInput.value = w;
+  }
+  updateResizeFitVisibility();
+});
+
+document.querySelectorAll("[data-fit]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-fit]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.resizeFit = btn.dataset.fit;
+  });
+});
+
 // File loading
 function loadFile(file) {
   if (!file || !file.type.startsWith("image/")) {
@@ -177,7 +260,15 @@ function loadFile(file) {
 
   const tempImg = new Image();
   tempImg.onload = () => {
+    state.origWidth = tempImg.width;
+    state.origHeight = tempImg.height;
     origSizeBadge.textContent = `Asli: ${tempImg.width} × ${tempImg.height} px`;
+    if (state.resizePreset === "original" || !state.resizeWidth) {
+      state.resizeWidth = tempImg.width;
+      state.resizeHeight = tempImg.height;
+      resizeWidthInput.value = tempImg.width;
+      resizeHeightInput.value = tempImg.height;
+    }
   };
   tempImg.src = state.beforeUrl;
 
@@ -350,6 +441,37 @@ function compositeBackground(fgCanvas, bgColor, outputFormat) {
   return c;
 }
 
+function resizeCanvasOutput(srcCanvas, targetW, targetH, fitMode, bgColor, outputFormat) {
+  const c = document.createElement("canvas");
+  c.width = targetW;
+  c.height = targetH;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  const effectiveBg =
+    bgColor === "transparent" && outputFormat === "jpeg" ? "#ffffff" : bgColor;
+  if (effectiveBg !== "transparent") {
+    ctx.fillStyle = effectiveBg;
+    ctx.fillRect(0, 0, targetW, targetH);
+  }
+
+  const sw = srcCanvas.width;
+  const sh = srcCanvas.height;
+  const scale =
+    fitMode === "contain"
+      ? Math.min(targetW / sw, targetH / sh)
+      : Math.max(targetW / sw, targetH / sh);
+
+  const dw = sw * scale;
+  const dh = sh * scale;
+  const dx = (targetW - dw) / 2;
+  const dy = (targetH - dh) / 2;
+
+  ctx.drawImage(srcCanvas, dx, dy, dw, dh);
+  return c;
+}
+
 function canvasToBlob(canvas, mime, quality = 0.94) {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -406,6 +528,21 @@ processBtn.addEventListener("click", async () => {
 
     if (state.mode === "remove_bg" || state.mode === "both") {
       workCanvas = compositeBackground(workCanvas, state.bgColor, state.outputFormat);
+    }
+
+    if (
+      state.resizePreset !== "original" &&
+      state.resizeWidth >= 16 &&
+      state.resizeHeight >= 16
+    ) {
+      workCanvas = resizeCanvasOutput(
+        workCanvas,
+        state.resizeWidth,
+        state.resizeHeight,
+        state.resizeFit,
+        state.mode === "hd" ? "#0f172a" : state.bgColor,
+        state.outputFormat
+      );
     }
 
     const mimeMap = {
