@@ -60,7 +60,7 @@ const resizeFitGroup = document.getElementById("resizeFitGroup");
 function applyDesktopView(enabled) {
   document.body.classList.toggle("force-desktop", enabled);
   viewToggleBtn.classList.toggle("active", enabled);
-  viewToggleBtn.textContent = enabled ? "📱 Kembali Otomatis" : "🖥️ Tampilan Desktop";
+  viewToggleBtn.textContent = enabled ? "Tampilan Otomatis" : "Tampilan Desktop";
   if (viewportMeta) {
     viewportMeta.setAttribute(
       "content",
